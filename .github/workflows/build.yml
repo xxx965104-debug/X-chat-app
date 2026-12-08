@@ -1,1 +1,28 @@
-
+name: Build X-Chat APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - name: Build APK
+        run: |
+          pip install flet requests
+          echo "requests" > requirements.txt
+          yes | flet build apk --project "X Chat" --org "com.sudip.xchat"
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: X-Chat-v1-APK
+          path: build/apk/*.apk
+          
